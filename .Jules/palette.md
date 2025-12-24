@@ -1,0 +1,3 @@
+## 2025-01-29 - Keyboard Accessibility for Custom Interactive Elements
+**Learning:** Custom interactive elements (like divs acting as radio buttons) require explicit `role="button"`, `tabindex="0"`, and event handlers for both `click` and `keydown` (Enter/Space) to be accessible. A critical, often missed step is keeping the ARIA state (`aria-pressed` or `aria-checked`) in sync with the visual state via JavaScript.
+**Action:** When converting static elements to interactive ones, always implement the full "triad": Attributes (role/tabindex), Interaction (click/keydown), and State Management (aria-pressed updates).
