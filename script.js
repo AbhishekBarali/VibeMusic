@@ -497,6 +497,7 @@ function processSelection(element, scoreString) {
     // If the clicked element is already selected, deselect it
     if (element.classList.contains('selected')) {
         element.classList.remove('selected');
+        element.setAttribute('aria-pressed', 'false');
          genres.forEach(genre => {
              if (currentSelections[genre]) {
                  currentSelections[genre] -= scoreValue;
@@ -515,6 +516,7 @@ function processSelection(element, scoreString) {
          // Deselect any previously selected option within the same question
          questionGroup.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(selectedEl => {
              selectedEl.classList.remove('selected');
+             selectedEl.setAttribute('aria-pressed', 'false');
              const oldScoreString = selectedEl.dataset.score;
              if (oldScoreString) {
                  const oldGenres = oldScoreString.split(',');
@@ -532,6 +534,7 @@ function processSelection(element, scoreString) {
 
          // Select the new element
          element.classList.add('selected');
+         element.setAttribute('aria-pressed', 'true');
 
          // Add scores for the newly selected item
          genres.forEach(genre => {
@@ -678,11 +681,13 @@ function setActiveGenreCard(selectedCardElement) {
     // Remove 'selected' class from all clickable cards within the results section first
     resultsSection.querySelectorAll('.clickable-genre-card').forEach(card => {
         card.classList.remove('selected');
+        card.setAttribute('aria-pressed', 'false');
     });
 
     // Add 'selected' class to the newly selected card
     if (selectedCardElement) {
         selectedCardElement.classList.add('selected');
+        selectedCardElement.setAttribute('aria-pressed', 'true');
     }
 }
 
@@ -943,6 +948,15 @@ questionContainer.addEventListener('click', (e) => {
     }
 });
 
+// Keyboard navigation for selectable items
+questionContainer.addEventListener('keydown', (e) => {
+    const selectableTarget = e.target.closest('.selectable, .selectable-option, .abstract-shape');
+    if (selectableTarget && selectableTarget.dataset.score && (e.key === 'Enter' || e.key === ' ')) {
+         e.preventDefault(); // Prevent scrolling on Space
+         processSelection(selectableTarget, selectableTarget.dataset.score);
+    }
+});
+
  // Handle slider input specifically
 storyVsVibeSlider.addEventListener('input', (e) => {
     sliderValue = parseInt(e.target.value);
@@ -953,7 +967,7 @@ storyVsVibeSlider.addEventListener('input', (e) => {
 });
 
 // **** UPDATED Event listener for clicking ANY clickable genre card in the results section ****
-resultsSection.addEventListener('click', (e) => {
+function handleGenreCardSelection(e) {
     // Find the closest ancestor element that is a clickable genre card
     const clickedCard = e.target.closest('.clickable-genre-card');
 
@@ -968,8 +982,16 @@ resultsSection.addEventListener('click', (e) => {
         // Update the visual highlighting to show this card is selected
         setActiveGenreCard(clickedCard);
     }
-});
+}
 
+resultsSection.addEventListener('click', handleGenreCardSelection);
+
+resultsSection.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleGenreCardSelection(e);
+    }
+});
 
 // --- Initialize on page load ---
 showSection('landing');
