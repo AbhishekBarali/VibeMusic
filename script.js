@@ -497,6 +497,7 @@ function processSelection(element, scoreString) {
     // If the clicked element is already selected, deselect it
     if (element.classList.contains('selected')) {
         element.classList.remove('selected');
+        element.setAttribute('aria-pressed', 'false');
          genres.forEach(genre => {
              if (currentSelections[genre]) {
                  currentSelections[genre] -= scoreValue;
@@ -515,6 +516,7 @@ function processSelection(element, scoreString) {
          // Deselect any previously selected option within the same question
          questionGroup.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(selectedEl => {
              selectedEl.classList.remove('selected');
+             selectedEl.setAttribute('aria-pressed', 'false');
              const oldScoreString = selectedEl.dataset.score;
              if (oldScoreString) {
                  const oldGenres = oldScoreString.split(',');
@@ -532,6 +534,7 @@ function processSelection(element, scoreString) {
 
          // Select the new element
          element.classList.add('selected');
+         element.setAttribute('aria-pressed', 'true');
 
          // Add scores for the newly selected item
          genres.forEach(genre => {
@@ -893,7 +896,10 @@ retakeButton.addEventListener('click', () => {
     currentSelections = {};
     sliderValue = 50;
     storyVsVibeSlider.value = 50;
-     document.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(el => el.classList.remove('selected'));
+     document.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(el => {
+         el.classList.remove('selected');
+         el.setAttribute('aria-pressed', 'false');
+     });
      // Reset results section highlighting
      setActiveGenreCard(null);
      // Clear results placeholders
@@ -943,6 +949,17 @@ questionContainer.addEventListener('click', (e) => {
     }
 });
 
+// Accessibility: Keyboard navigation for selectable items
+questionContainer.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+        const selectableTarget = e.target.closest('.selectable, .selectable-option, .abstract-shape');
+        if (selectableTarget && selectableTarget.dataset.score) {
+            e.preventDefault(); // Prevent scrolling for Space
+            processSelection(selectableTarget, selectableTarget.dataset.score);
+        }
+    }
+});
+
  // Handle slider input specifically
 storyVsVibeSlider.addEventListener('input', (e) => {
     sliderValue = parseInt(e.target.value);
@@ -972,4 +989,11 @@ resultsSection.addEventListener('click', (e) => {
 
 
 // --- Initialize on page load ---
+// Add accessibility attributes to selectable items
+document.querySelectorAll('.selectable, .selectable-option, .abstract-shape').forEach(el => {
+    el.setAttribute('role', 'button');
+    el.setAttribute('tabindex', '0');
+    el.setAttribute('aria-pressed', 'false');
+});
+
 showSection('landing');
