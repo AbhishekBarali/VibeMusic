@@ -107,9 +107,12 @@ body {
      border-radius: 0.5rem; /* Added rounding */
 }
 
-.selectable:hover {
+.selectable:hover,
+.selectable:focus-visible {
     transform: scale(1.03);
     border-color: #64748B; /* slate-500, Hover border */
+    outline: 2px solid #10B981; /* teal-500 */
+    outline-offset: 4px;
 }
 
 .selectable.selected {
@@ -126,9 +129,15 @@ body {
      border-radius: 0.5rem; /* Added rounding */
      padding: 1rem; /* Ensure padding */
 }
-.selectable-option:hover {
+.selectable-option:hover,
+.selectable-option:focus-visible {
      background: #334155; /* slate-700 */
      border-color: #64748B; /* slate-500 */
+     outline: none; /* Remove default outline */
+}
+.selectable-option:focus-visible {
+    outline: 2px solid #10B981; /* teal-500 */
+    outline-offset: 2px;
 }
 .selectable-option.selected {
      background: #334155; /* slate-700 */
@@ -145,10 +154,16 @@ body {
     border-radius: 0.5rem; /* Use consistent rounding */
 }
 
-.abstract-shape:hover {
+.abstract-shape:hover,
+.abstract-shape:focus-visible {
     transform: scale(1.05);
     border-color: #64748B; /* slate-500 */
     background: #334155; /* slate-700 */
+    outline: none; /* Remove default outline */
+}
+.abstract-shape:focus-visible {
+    outline: 2px solid #10B981; /* teal-500 */
+    outline-offset: 4px;
 }
 .abstract-shape.selected {
     transform: scale(1.05); /* Keep scale on select */
@@ -239,32 +254,32 @@ body {
         box-shadow: 0 5px 15px rgba(16, 185, 129, 0.1); /* Subtle hover shadow */
         background: #334155; /* slate-700 on hover */
     }
-    
+
     .clickable-genre-card.selected { /* Style for the currently selected card */
         border-color: #10B981; /* teal-500 - Selected border */
         background: #334155; /* Slightly darker background when selected maybe? Or keep slate-700 */
         box-shadow: 0 0 15px rgba(16, 185, 129, 0.4); /* More prominent selected shadow */
         transform: translateY(0); /* Prevent hover transform when selected */
     }
-    
+
     /* Specific override for primary card wrapper if needed, e.g., different padding */
     #primaryGenreCardWrapper {
         padding: 1.5rem; /* Or keep p-6 from Tailwind class */
          /* Ensure avatar remains visible */
          overflow: visible;
     }
-    
+
     /* Ensure the icon/text container inside primary card doesn't block clicks */
     #primaryGenreCardWrapper > .pointer-events-none {
         pointer-events: none;
     }
-    
+
     /* Style secondary cards specifically if needed (likely just use base .clickable-genre-card) */
     #secondaryGenresContainer .clickable-genre-card {
         padding: 1rem; /* Smaller padding for secondary */
     }
-    
-    
+
+
 }
 /* Make inner elements of clickable cards non-interactive by default */
 /* .clickable-genre-card > *:not(a):not(button) { pointer-events: none; } */
