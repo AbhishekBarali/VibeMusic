@@ -497,6 +497,7 @@ function processSelection(element, scoreString) {
     // If the clicked element is already selected, deselect it
     if (element.classList.contains('selected')) {
         element.classList.remove('selected');
+        element.setAttribute('aria-pressed', 'false'); // Accessibility
          genres.forEach(genre => {
              if (currentSelections[genre]) {
                  currentSelections[genre] -= scoreValue;
@@ -515,6 +516,7 @@ function processSelection(element, scoreString) {
          // Deselect any previously selected option within the same question
          questionGroup.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(selectedEl => {
              selectedEl.classList.remove('selected');
+             selectedEl.setAttribute('aria-pressed', 'false'); // Accessibility
              const oldScoreString = selectedEl.dataset.score;
              if (oldScoreString) {
                  const oldGenres = oldScoreString.split(',');
@@ -532,6 +534,7 @@ function processSelection(element, scoreString) {
 
          // Select the new element
          element.classList.add('selected');
+         element.setAttribute('aria-pressed', 'true'); // Accessibility
 
          // Add scores for the newly selected item
          genres.forEach(genre => {
@@ -943,6 +946,18 @@ questionContainer.addEventListener('click', (e) => {
     }
 });
 
+// Accessibility: Keyboard support for custom controls
+questionContainer.addEventListener('keydown', (e) => {
+    const selectableTarget = e.target.closest('.selectable, .selectable-option, .abstract-shape');
+    // Handle Enter and Space keys
+    if (selectableTarget && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault(); // Prevent scrolling for Space
+        if (selectableTarget.dataset.score) {
+             processSelection(selectableTarget, selectableTarget.dataset.score);
+        }
+    }
+});
+
  // Handle slider input specifically
 storyVsVibeSlider.addEventListener('input', (e) => {
     sliderValue = parseInt(e.target.value);
@@ -972,4 +987,16 @@ resultsSection.addEventListener('click', (e) => {
 
 
 // --- Initialize on page load ---
+function initAccessibility() {
+    const selectables = document.querySelectorAll('.selectable, .selectable-option, .abstract-shape');
+    selectables.forEach(el => {
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('aria-pressed', 'false');
+        // Add Tailwind focus ring for visibility
+        el.classList.add('focus:outline-none', 'focus:ring-4', 'focus:ring-teal-500', 'focus:ring-opacity-50', 'transition-all');
+    });
+}
+
+initAccessibility();
 showSection('landing');

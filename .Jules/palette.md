@@ -1,0 +1,3 @@
+## 2024-05-22 - Keyboard Accessibility for Custom Controls
+**Learning:** Custom interactive elements (like `div`s used as radio buttons) are often implemented with only mouse events in mind, excluding keyboard users entirely.
+**Action:** When retrofitting accessibility, use a centralized initialization script to inject `role`, `tabindex`, and `aria` attributes if modifying HTML directly is too invasive or repetitive. Ensure `keydown` listeners mirror `click` logic, specifically handling 'Enter' and 'Space'.
