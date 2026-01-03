@@ -318,7 +318,7 @@ const genreDatabase = {
         color: "from-slate-600 to-black",
         vibe: "intense",
         tracks: [ {title: "Know Better", artist: "Headie One"}, {title: "Homerton B", artist: "Unknown T"}, {title: "War", artist: "ArrDee"}, {title: "Gun Lean", artist: "Russ Millions"}, {title: "Body", artist: "Tion Wayne & Russ Millions"}, {title: "No Diet", artist: "Digga D"} ],
-        related: [ {name: "Grime", description: "Shares UK rap roots but typically faster tempos and different production styles."}, {name: "Chicago Drill", description: "The originator of the 'drill' sound, which UK Drill adapted and evolved."} ]
+        related: [ {name: "Grime", description: "Shares UK roots and dark sounds but typically faster, more aggressive, and MC-focused."}, {name: "Chicago Drill", description: "The originator of the 'drill' sound, which UK Drill adapted and evolved."} ]
     },
     edm: {
         name: "EDM (Electronic Dance Music)",
@@ -497,6 +497,8 @@ function processSelection(element, scoreString) {
     // If the clicked element is already selected, deselect it
     if (element.classList.contains('selected')) {
         element.classList.remove('selected');
+        element.setAttribute('aria-pressed', 'false'); // UPDATE A11Y
+
          genres.forEach(genre => {
              if (currentSelections[genre]) {
                  currentSelections[genre] -= scoreValue;
@@ -515,6 +517,8 @@ function processSelection(element, scoreString) {
          // Deselect any previously selected option within the same question
          questionGroup.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(selectedEl => {
              selectedEl.classList.remove('selected');
+             selectedEl.setAttribute('aria-pressed', 'false'); // UPDATE A11Y
+
              const oldScoreString = selectedEl.dataset.score;
              if (oldScoreString) {
                  const oldGenres = oldScoreString.split(',');
@@ -532,6 +536,7 @@ function processSelection(element, scoreString) {
 
          // Select the new element
          element.classList.add('selected');
+         element.setAttribute('aria-pressed', 'true'); // UPDATE A11Y
 
          // Add scores for the newly selected item
          genres.forEach(genre => {
@@ -678,11 +683,13 @@ function setActiveGenreCard(selectedCardElement) {
     // Remove 'selected' class from all clickable cards within the results section first
     resultsSection.querySelectorAll('.clickable-genre-card').forEach(card => {
         card.classList.remove('selected');
+        card.setAttribute('aria-pressed', 'false'); // UPDATE A11Y
     });
 
     // Add 'selected' class to the newly selected card
     if (selectedCardElement) {
         selectedCardElement.classList.add('selected');
+        selectedCardElement.setAttribute('aria-pressed', 'true'); // UPDATE A11Y
     }
 }
 
@@ -893,7 +900,10 @@ retakeButton.addEventListener('click', () => {
     currentSelections = {};
     sliderValue = 50;
     storyVsVibeSlider.value = 50;
-     document.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(el => el.classList.remove('selected'));
+     document.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(el => {
+         el.classList.remove('selected');
+         el.setAttribute('aria-pressed', 'false'); // UPDATE A11Y
+     });
      // Reset results section highlighting
      setActiveGenreCard(null);
      // Clear results placeholders
@@ -971,5 +981,58 @@ resultsSection.addEventListener('click', (e) => {
 });
 
 
+// --- Accessibility Enhancements ---
+
+function initAccessibility() {
+    // Make quiz options keyboard accessible
+    const interactiveSelectors = '.selectable, .selectable-option, .abstract-shape';
+    const options = document.querySelectorAll(interactiveSelectors);
+
+    options.forEach(option => {
+        option.setAttribute('tabindex', '0');
+        option.setAttribute('role', 'button');
+        option.setAttribute('aria-pressed', 'false');
+    });
+
+    // Make slider accessible
+    const slider = document.getElementById('storyVsVibeSlider');
+    if (slider) {
+        slider.setAttribute('aria-label', 'Preference slider: Storytelling Lyrics vs Pure Sonic Vibes');
+    }
+
+    // Make result cards accessible
+    const resultCards = document.querySelectorAll('.clickable-genre-card');
+    resultCards.forEach(card => {
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-pressed', 'false');
+    });
+
+    console.log("Accessibility initialized: Added keyboard support to interactive elements.");
+}
+
+// Handle keyboard interaction for options
+questionContainer.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+        const target = e.target.closest('.selectable, .selectable-option, .abstract-shape');
+        if (target) {
+            e.preventDefault(); // Prevent scrolling for Space
+            target.click();
+        }
+    }
+});
+
+// Handle keyboard interaction for result cards
+resultsSection.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+        const target = e.target.closest('.clickable-genre-card');
+        if (target) {
+            e.preventDefault();
+            target.click();
+        }
+    }
+});
+
 // --- Initialize on page load ---
 showSection('landing');
+initAccessibility();
