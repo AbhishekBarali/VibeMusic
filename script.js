@@ -973,3 +973,39 @@ resultsSection.addEventListener('click', (e) => {
 
 // --- Initialize on page load ---
 showSection('landing');
+
+// --- Palette's Accessibility Enhancements ---
+(function initAccessibility() {
+    const selector = '.selectable, .selectable-option, .abstract-shape, .clickable-genre-card';
+    const focusClasses = ['focus:outline-none', 'focus:ring-2', 'focus:ring-teal-500', 'focus:ring-offset-2', 'focus:ring-offset-gray-900'];
+
+    document.querySelectorAll(selector).forEach(el => {
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        el.classList.add(...focusClasses);
+        if (!el.classList.contains('clickable-genre-card')) {
+             el.setAttribute('aria-pressed', el.classList.contains('selected'));
+        }
+    });
+
+    const slider = document.getElementById('storyVsVibeSlider');
+    if (slider) {
+        slider.setAttribute('aria-label', 'Story vs Vibe preference');
+        slider.classList.add(...focusClasses);
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches(selector)) {
+            e.preventDefault();
+            e.target.click();
+        }
+    });
+
+    new MutationObserver((mutations) => {
+        mutations.forEach((m) => {
+            if (m.type === 'attributes' && m.attributeName === 'class' && m.target.matches(selector) && !m.target.classList.contains('clickable-genre-card')) {
+                m.target.setAttribute('aria-pressed', m.target.classList.contains('selected'));
+            }
+        });
+    }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
+})();
