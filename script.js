@@ -971,5 +971,45 @@ resultsSection.addEventListener('click', (e) => {
 });
 
 
+// --- Accessibility & Initialization ---
+
+function initAccessibility() {
+    const interactiveSelectors = '.selectable, .selectable-option, .abstract-shape, .clickable-genre-card';
+    const elements = document.querySelectorAll(interactiveSelectors);
+
+    // Observer to sync aria-pressed with .selected class
+    const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+                const target = mutation.target;
+                const isSelected = target.classList.contains('selected');
+                target.setAttribute('aria-pressed', isSelected);
+            }
+        });
+    });
+
+    elements.forEach(el => {
+        // Add accessibility attributes
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-pressed', el.classList.contains('selected'));
+
+        // Add visual focus styles (using existing Tailwind utilities)
+        el.classList.add('focus:outline-none', 'focus:ring-4', 'focus:ring-teal-500', 'focus:ring-opacity-50', 'rounded-lg');
+
+        // Observe changes
+        observer.observe(el, { attributes: true });
+    });
+
+    // Handle keyboard activation (Enter/Space)
+    document.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches(interactiveSelectors)) {
+            e.preventDefault();
+            e.target.click();
+        }
+    });
+}
+
 // --- Initialize on page load ---
+initAccessibility();
 showSection('landing');
