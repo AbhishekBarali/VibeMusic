@@ -475,3 +475,19 @@ body {
 .action-button i {
      margin-right: 0.5rem;
 }
+/* --- Accessibility Focus Styles --- */
+.selectable:focus-visible,
+.selectable-option:focus-visible,
+.abstract-shape:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px #10B981; /* teal-500, visible focus ring */
+    border-color: #f8fafc; /* slate-50, Ensure border is visible against ring */
+}
+
+.selectable:focus-visible {
+    transform: scale(1.03); /* Match hover state */
+}
+
+.abstract-shape:focus-visible {
+    transform: scale(1.05); /* Match hover state */
+}
