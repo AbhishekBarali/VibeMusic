@@ -946,6 +946,21 @@ questionContainer.addEventListener('click', (e) => {
  // Handle slider input specifically
 storyVsVibeSlider.addEventListener('input', (e) => {
     sliderValue = parseInt(e.target.value);
+
+    // Update feedback text
+    let feedbackText = "Balanced Mix ⚖️";
+    if (sliderValue < 30) feedbackText = "Deeply Lyrical 📖";
+    else if (sliderValue < 45) feedbackText = "Story Focused 📝";
+    else if (sliderValue > 70) feedbackText = "Pure Vibes 🌊";
+    else if (sliderValue > 55) feedbackText = "Vibe Focused 🎧";
+
+    const feedbackEl = document.getElementById('sliderFeedback');
+    if (feedbackEl) {
+        feedbackEl.textContent = feedbackText;
+        // Update accessible value text so screen readers announce the meaning, not just numbers
+        storyVsVibeSlider.setAttribute('aria-valuetext', feedbackText);
+    }
+
      // Slider doesn't need explicit selection, just enable next if it was disabled
      if (!isQuestionAnswered) {
         enableNextButton();
