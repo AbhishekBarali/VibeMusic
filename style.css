@@ -118,6 +118,14 @@ body {
     transform: scale(1.02); /* Slightly smaller scale than hover */
 }
 
+.selectable:focus-visible,
+.selectable-option:focus-visible,
+.abstract-shape:focus-visible {
+    outline: 2px solid #10B981; /* teal-500 */
+    outline-offset: 4px;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.3);
+}
+
 .selectable-option { /* For non-image options, like venue/time */
     background: #1E293B; /* slate-800 */
      transition: all 0.3s ease;
