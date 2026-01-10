@@ -497,6 +497,7 @@ function processSelection(element, scoreString) {
     // If the clicked element is already selected, deselect it
     if (element.classList.contains('selected')) {
         element.classList.remove('selected');
+        element.setAttribute('aria-pressed', 'false'); // Accessibility update
          genres.forEach(genre => {
              if (currentSelections[genre]) {
                  currentSelections[genre] -= scoreValue;
@@ -515,6 +516,7 @@ function processSelection(element, scoreString) {
          // Deselect any previously selected option within the same question
          questionGroup.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(selectedEl => {
              selectedEl.classList.remove('selected');
+             selectedEl.setAttribute('aria-pressed', 'false'); // Accessibility update
              const oldScoreString = selectedEl.dataset.score;
              if (oldScoreString) {
                  const oldGenres = oldScoreString.split(',');
@@ -532,6 +534,7 @@ function processSelection(element, scoreString) {
 
          // Select the new element
          element.classList.add('selected');
+         element.setAttribute('aria-pressed', 'true'); // Accessibility update
 
          // Add scores for the newly selected item
          genres.forEach(genre => {
@@ -971,5 +974,39 @@ resultsSection.addEventListener('click', (e) => {
 });
 
 
+// --- Accessibility Enhancements ---
+function initAccessibility() {
+    // Make selectable items keyboard accessible
+    const selectables = document.querySelectorAll('.selectable, .selectable-option, .abstract-shape');
+    selectables.forEach(el => {
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('role', 'button');
+        if (!el.hasAttribute('aria-pressed')) {
+            el.setAttribute('aria-pressed', 'false');
+        }
+    });
+
+    // Label the slider
+    const slider = document.getElementById('storyVsVibeSlider');
+    if (slider && !slider.hasAttribute('aria-label')) {
+        slider.setAttribute('aria-label', 'Balance between Storytelling Lyrics and Pure Sonic Vibes');
+    }
+
+    // Global keydown listener for selection (delegation)
+    const qContainer = document.getElementById('questionContainer');
+    if (qContainer) {
+        qContainer.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                const target = e.target.closest('.selectable, .selectable-option, .abstract-shape');
+                if (target) {
+                    e.preventDefault(); // Prevent scrolling for Space
+                    target.click(); // Reuse existing click listener
+                }
+            }
+        });
+    }
+}
+
 // --- Initialize on page load ---
+document.addEventListener('DOMContentLoaded', initAccessibility);
 showSection('landing');
