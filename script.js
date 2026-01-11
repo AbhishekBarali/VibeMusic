@@ -318,7 +318,7 @@ const genreDatabase = {
         color: "from-slate-600 to-black",
         vibe: "intense",
         tracks: [ {title: "Know Better", artist: "Headie One"}, {title: "Homerton B", artist: "Unknown T"}, {title: "War", artist: "ArrDee"}, {title: "Gun Lean", artist: "Russ Millions"}, {title: "Body", artist: "Tion Wayne & Russ Millions"}, {title: "No Diet", artist: "Digga D"} ],
-        related: [ {name: "Grime", description: "Shares UK rap roots but typically faster tempos and different production styles."}, {name: "Chicago Drill", description: "The originator of the 'drill' sound, which UK Drill adapted and evolved."} ]
+        related: [ {name: "Grime", description: "Shares UK roots and dark sounds but typically faster, more aggressive, and MC-focused."}, {name: "Chicago Drill", description: "The originator of the 'drill' sound, which UK Drill adapted and evolved."} ]
     },
     edm: {
         name: "EDM (Electronic Dance Music)",
@@ -497,6 +497,8 @@ function processSelection(element, scoreString) {
     // If the clicked element is already selected, deselect it
     if (element.classList.contains('selected')) {
         element.classList.remove('selected');
+        element.setAttribute('aria-pressed', 'false'); // Update ARIA
+
          genres.forEach(genre => {
              if (currentSelections[genre]) {
                  currentSelections[genre] -= scoreValue;
@@ -515,6 +517,8 @@ function processSelection(element, scoreString) {
          // Deselect any previously selected option within the same question
          questionGroup.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(selectedEl => {
              selectedEl.classList.remove('selected');
+             selectedEl.setAttribute('aria-pressed', 'false'); // Update ARIA
+
              const oldScoreString = selectedEl.dataset.score;
              if (oldScoreString) {
                  const oldGenres = oldScoreString.split(',');
@@ -532,6 +536,7 @@ function processSelection(element, scoreString) {
 
          // Select the new element
          element.classList.add('selected');
+         element.setAttribute('aria-pressed', 'true'); // Update ARIA
 
          // Add scores for the newly selected item
          genres.forEach(genre => {
@@ -678,11 +683,13 @@ function setActiveGenreCard(selectedCardElement) {
     // Remove 'selected' class from all clickable cards within the results section first
     resultsSection.querySelectorAll('.clickable-genre-card').forEach(card => {
         card.classList.remove('selected');
+        card.setAttribute('aria-pressed', 'false'); // Update ARIA
     });
 
     // Add 'selected' class to the newly selected card
     if (selectedCardElement) {
         selectedCardElement.classList.add('selected');
+        selectedCardElement.setAttribute('aria-pressed', 'true'); // Update ARIA
     }
 }
 
@@ -893,7 +900,10 @@ retakeButton.addEventListener('click', () => {
     currentSelections = {};
     sliderValue = 50;
     storyVsVibeSlider.value = 50;
-     document.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(el => el.classList.remove('selected'));
+     document.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(el => {
+         el.classList.remove('selected');
+         el.setAttribute('aria-pressed', 'false'); // Reset ARIA
+     });
      // Reset results section highlighting
      setActiveGenreCard(null);
      // Clear results placeholders
@@ -970,6 +980,34 @@ resultsSection.addEventListener('click', (e) => {
     }
 });
 
+// --- Accessibility Initialization ---
+function initAccessibility() {
+    // Add keyboard accessibility to selectable items
+    const selectables = document.querySelectorAll('.selectable, .selectable-option, .abstract-shape, .clickable-genre-card');
+    selectables.forEach(el => {
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-pressed', 'false');
+    });
+
+    // Add label to slider
+    if (storyVsVibeSlider) {
+        storyVsVibeSlider.setAttribute('aria-label', 'Story versus Vibe balance slider');
+    }
+
+    // Global keydown listener for these elements
+    document.addEventListener('keydown', (e) => {
+        const target = e.target;
+        if (target.matches('.selectable, .selectable-option, .abstract-shape, .clickable-genre-card')) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault(); // Prevent scrolling for space
+                target.click(); // Trigger the click listener
+            }
+        }
+    });
+}
+
 
 // --- Initialize on page load ---
+initAccessibility();
 showSection('landing');
