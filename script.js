@@ -318,7 +318,7 @@ const genreDatabase = {
         color: "from-slate-600 to-black",
         vibe: "intense",
         tracks: [ {title: "Know Better", artist: "Headie One"}, {title: "Homerton B", artist: "Unknown T"}, {title: "War", artist: "ArrDee"}, {title: "Gun Lean", artist: "Russ Millions"}, {title: "Body", artist: "Tion Wayne & Russ Millions"}, {title: "No Diet", artist: "Digga D"} ],
-        related: [ {name: "Grime", description: "Shares UK rap roots but typically faster tempos and different production styles."}, {name: "Chicago Drill", description: "The originator of the 'drill' sound, which UK Drill adapted and evolved."} ]
+        related: [ {name: "Grime", description: "Shares UK roots and dark sounds but typically faster, more aggressive, and different production styles."}, {name: "Chicago Drill", description: "The originator of the 'drill' sound, which UK Drill adapted and evolved."} ]
     },
     edm: {
         name: "EDM (Electronic Dance Music)",
@@ -497,6 +497,9 @@ function processSelection(element, scoreString) {
     // If the clicked element is already selected, deselect it
     if (element.classList.contains('selected')) {
         element.classList.remove('selected');
+        // A11y update
+        element.setAttribute('aria-pressed', 'false');
+
          genres.forEach(genre => {
              if (currentSelections[genre]) {
                  currentSelections[genre] -= scoreValue;
@@ -515,6 +518,9 @@ function processSelection(element, scoreString) {
          // Deselect any previously selected option within the same question
          questionGroup.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(selectedEl => {
              selectedEl.classList.remove('selected');
+             // A11y update
+             selectedEl.setAttribute('aria-pressed', 'false');
+
              const oldScoreString = selectedEl.dataset.score;
              if (oldScoreString) {
                  const oldGenres = oldScoreString.split(',');
@@ -532,6 +538,8 @@ function processSelection(element, scoreString) {
 
          // Select the new element
          element.classList.add('selected');
+         // A11y update
+         element.setAttribute('aria-pressed', 'true');
 
          // Add scores for the newly selected item
          genres.forEach(genre => {
@@ -893,7 +901,10 @@ retakeButton.addEventListener('click', () => {
     currentSelections = {};
     sliderValue = 50;
     storyVsVibeSlider.value = 50;
-     document.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(el => el.classList.remove('selected'));
+     document.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(el => {
+         el.classList.remove('selected');
+         el.setAttribute('aria-pressed', 'false'); // Reset a11y
+     });
      // Reset results section highlighting
      setActiveGenreCard(null);
      // Clear results placeholders
@@ -943,6 +954,18 @@ questionContainer.addEventListener('click', (e) => {
     }
 });
 
+// A11y: Keyboard support for selectable items
+// Listen for Enter or Space on selectable elements and trigger click
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+        const activeElement = document.activeElement;
+        if (activeElement && activeElement.matches('.selectable, .selectable-option, .abstract-shape')) {
+            e.preventDefault(); // Prevent scrolling for Space
+            activeElement.click();
+        }
+    }
+});
+
  // Handle slider input specifically
 storyVsVibeSlider.addEventListener('input', (e) => {
     sliderValue = parseInt(e.target.value);
@@ -970,6 +993,17 @@ resultsSection.addEventListener('click', (e) => {
     }
 });
 
+// A11y Initialization
+function initAccessibility() {
+    const selectables = document.querySelectorAll('.selectable, .selectable-option, .abstract-shape');
+    selectables.forEach(el => {
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-pressed', 'false');
+    });
+}
+
 
 // --- Initialize on page load ---
 showSection('landing');
+initAccessibility(); // Call initialization
