@@ -546,6 +546,12 @@ function processSelection(element, scoreString) {
 
          enableNextButton(); // Allow moving to the next question
     }
+
+    // Update ARIA pressed state
+    if (element.hasAttribute('aria-pressed')) {
+        element.setAttribute('aria-pressed', element.classList.contains('selected'));
+    }
+
      console.log("Current Question Selections:", currentSelections);
 }
 
@@ -973,3 +979,25 @@ resultsSection.addEventListener('click', (e) => {
 
 // --- Initialize on page load ---
 showSection('landing');
+// --- Accessibility ---
+function initAccessibility() {
+    // Add accessibility attributes to interactive elements
+    const interactives = document.querySelectorAll('.selectable, .selectable-option, .abstract-shape');
+    interactives.forEach(el => {
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-pressed', 'false');
+    });
+
+    // Handle keyboard interaction (Enter/Space)
+    document.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') &&
+            e.target.matches('.selectable, .selectable-option, .abstract-shape')) {
+            e.preventDefault(); // Prevent scroll for Space
+            e.target.click(); // Trigger the click handler
+        }
+    });
+}
+
+// Initialize accessibility features
+initAccessibility();
