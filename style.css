@@ -475,3 +475,12 @@ body {
 .action-button i {
      margin-right: 0.5rem;
 }
+/* --- Accessibility Focus Styles --- */
+.selectable:focus-visible,
+.selectable-option:focus-visible,
+.abstract-shape:focus-visible {
+    outline: none;
+    border-color: #10B981; /* teal-500 */
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.3); /* Ring effect */
+    transform: scale(1.02); /* Visual feedback on focus similar to selected */
+}
