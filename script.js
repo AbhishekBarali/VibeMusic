@@ -402,6 +402,35 @@ const analysisMessages = [
 
 // --- Helper Functions ---
 
+function initAccessibility() {
+    const interactiveSelectors = '.selectable, .selectable-option, .abstract-shape';
+    const elements = document.querySelectorAll(interactiveSelectors);
+
+    elements.forEach(el => {
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('aria-pressed', 'false');
+        // Add Tailwind focus styles for keyboard navigation
+        el.classList.add('focus:outline-none', 'focus:ring-4', 'focus:ring-teal-500', 'focus:ring-opacity-50');
+
+        // Ensure some rounding if not present
+        if (!el.classList.contains('rounded-lg') && !el.classList.contains('rounded-full')) {
+             el.classList.add('rounded-lg');
+        }
+
+        el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                el.click();
+            }
+        });
+    });
+
+    // Add label to slider
+    const slider = document.getElementById('storyVsVibeSlider');
+    if (slider) slider.setAttribute('aria-label', 'Story vs Vibe balance');
+}
+
 function showSection(sectionId) {
      Object.keys(sections).forEach(key => {
         sections[key].style.display = 'none';
@@ -497,6 +526,7 @@ function processSelection(element, scoreString) {
     // If the clicked element is already selected, deselect it
     if (element.classList.contains('selected')) {
         element.classList.remove('selected');
+        element.setAttribute('aria-pressed', 'false');
          genres.forEach(genre => {
              if (currentSelections[genre]) {
                  currentSelections[genre] -= scoreValue;
@@ -515,6 +545,7 @@ function processSelection(element, scoreString) {
          // Deselect any previously selected option within the same question
          questionGroup.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(selectedEl => {
              selectedEl.classList.remove('selected');
+             selectedEl.setAttribute('aria-pressed', 'false');
              const oldScoreString = selectedEl.dataset.score;
              if (oldScoreString) {
                  const oldGenres = oldScoreString.split(',');
@@ -532,6 +563,7 @@ function processSelection(element, scoreString) {
 
          // Select the new element
          element.classList.add('selected');
+         element.setAttribute('aria-pressed', 'true');
 
          // Add scores for the newly selected item
          genres.forEach(genre => {
@@ -972,4 +1004,5 @@ resultsSection.addEventListener('click', (e) => {
 
 
 // --- Initialize on page load ---
+initAccessibility();
 showSection('landing');
