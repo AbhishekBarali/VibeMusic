@@ -497,6 +497,7 @@ function processSelection(element, scoreString) {
     // If the clicked element is already selected, deselect it
     if (element.classList.contains('selected')) {
         element.classList.remove('selected');
+        element.setAttribute('aria-pressed', 'false');
          genres.forEach(genre => {
              if (currentSelections[genre]) {
                  currentSelections[genre] -= scoreValue;
@@ -515,6 +516,7 @@ function processSelection(element, scoreString) {
          // Deselect any previously selected option within the same question
          questionGroup.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(selectedEl => {
              selectedEl.classList.remove('selected');
+             selectedEl.setAttribute('aria-pressed', 'false');
              const oldScoreString = selectedEl.dataset.score;
              if (oldScoreString) {
                  const oldGenres = oldScoreString.split(',');
@@ -532,6 +534,7 @@ function processSelection(element, scoreString) {
 
          // Select the new element
          element.classList.add('selected');
+         element.setAttribute('aria-pressed', 'true');
 
          // Add scores for the newly selected item
          genres.forEach(genre => {
@@ -970,6 +973,29 @@ resultsSection.addEventListener('click', (e) => {
     }
 });
 
+
+// --- Accessibility Enhancements ---
+function initAccessibility() {
+    const interactives = document.querySelectorAll('.selectable, .selectable-option, .abstract-shape');
+    interactives.forEach(el => {
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        if (!el.hasAttribute('aria-pressed')) {
+            el.setAttribute('aria-pressed', 'false');
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (['Enter', ' '].includes(e.key)) {
+            const target = e.target.closest('.selectable, .selectable-option, .abstract-shape');
+            if (target) {
+                e.preventDefault(); // Prevent scrolling for Space
+                target.click();
+            }
+        }
+    });
+}
+initAccessibility();
 
 // --- Initialize on page load ---
 showSection('landing');
