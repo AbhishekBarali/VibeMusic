@@ -160,6 +160,14 @@ body {
     font-size: 1rem; /* Slightly larger text, default is usually 1rem but explicitly setting */
     padding: 0.75rem 0.5rem; /* Adjust padding if needed */
 }
+
+.selectable:focus-visible,
+.selectable-option:focus-visible,
+.abstract-shape:focus-visible {
+    outline: 3px solid #10B981; /* teal-500 */
+    outline-offset: 4px;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+}
 /* --- End Selection Styles --- */
 .question-item h3 {
     padding-bottom: 0.5rem; /* Add some space below the question text */
