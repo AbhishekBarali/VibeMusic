@@ -402,6 +402,31 @@ const analysisMessages = [
 
 // --- Helper Functions ---
 
+function initAccessibility() {
+    const interactives = document.querySelectorAll('.selectable, .selectable-option, .abstract-shape, .clickable-genre-card');
+    interactives.forEach(el => {
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        if (!el.hasAttribute('aria-pressed')) {
+            el.setAttribute('aria-pressed', 'false');
+        }
+    });
+
+    // Add aria-label to slider
+    const slider = document.getElementById('storyVsVibeSlider');
+    if (slider) {
+        slider.setAttribute('aria-label', 'Story versus Vibe preference');
+    }
+}
+
+// Global keydown listener for accessibility
+document.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.getAttribute('role') === 'button') {
+        e.preventDefault(); // Prevent scrolling for Space
+        e.target.click();
+    }
+});
+
 function showSection(sectionId) {
      Object.keys(sections).forEach(key => {
         sections[key].style.display = 'none';
@@ -497,6 +522,7 @@ function processSelection(element, scoreString) {
     // If the clicked element is already selected, deselect it
     if (element.classList.contains('selected')) {
         element.classList.remove('selected');
+        element.setAttribute('aria-pressed', 'false');
          genres.forEach(genre => {
              if (currentSelections[genre]) {
                  currentSelections[genre] -= scoreValue;
@@ -515,6 +541,7 @@ function processSelection(element, scoreString) {
          // Deselect any previously selected option within the same question
          questionGroup.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(selectedEl => {
              selectedEl.classList.remove('selected');
+             selectedEl.setAttribute('aria-pressed', 'false');
              const oldScoreString = selectedEl.dataset.score;
              if (oldScoreString) {
                  const oldGenres = oldScoreString.split(',');
@@ -532,6 +559,7 @@ function processSelection(element, scoreString) {
 
          // Select the new element
          element.classList.add('selected');
+         element.setAttribute('aria-pressed', 'true');
 
          // Add scores for the newly selected item
          genres.forEach(genre => {
@@ -678,11 +706,13 @@ function setActiveGenreCard(selectedCardElement) {
     // Remove 'selected' class from all clickable cards within the results section first
     resultsSection.querySelectorAll('.clickable-genre-card').forEach(card => {
         card.classList.remove('selected');
+        card.setAttribute('aria-pressed', 'false');
     });
 
     // Add 'selected' class to the newly selected card
     if (selectedCardElement) {
         selectedCardElement.classList.add('selected');
+        selectedCardElement.setAttribute('aria-pressed', 'true');
     }
 }
 
@@ -973,3 +1003,4 @@ resultsSection.addEventListener('click', (e) => {
 
 // --- Initialize on page load ---
 showSection('landing');
+initAccessibility();
