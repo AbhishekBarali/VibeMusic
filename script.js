@@ -973,3 +973,42 @@ resultsSection.addEventListener('click', (e) => {
 
 // --- Initialize on page load ---
 showSection('landing');
+// --- Accessibility Enhancements ---
+function initAccessibility() {
+    // Add keyboard support to interactive divs
+    const interactives = document.querySelectorAll('.selectable, .selectable-option, .abstract-shape, .clickable-genre-card');
+    interactives.forEach(el => {
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-pressed', 'false');
+    });
+
+    // Add labels to inputs
+    const slider = document.getElementById('storyVsVibeSlider');
+    if (slider) slider.setAttribute('aria-label', 'Story vs Vibe preference slider');
+
+    // Global Keydown Listener for Enter/Space
+    document.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.getAttribute('role') === 'button') {
+            e.preventDefault();
+            e.target.click();
+        }
+    });
+
+    // Update aria-pressed on click (sync state)
+    document.addEventListener('click', (e) => {
+        const target = e.target.closest('[role="button"]');
+        if (target) {
+             setTimeout(() => {
+                const container = target.closest('.question-item, #results');
+                if (container) {
+                    container.querySelectorAll('[role="button"]').forEach(btn => {
+                        btn.setAttribute('aria-pressed', btn.classList.contains('selected'));
+                    });
+                }
+             }, 0);
+        }
+    });
+}
+
+initAccessibility();
