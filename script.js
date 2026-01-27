@@ -452,6 +452,13 @@ function showQuestion(questionNumber) {
         if (itemQuestionNumber === questionNumber) {
              item.style.display = 'block';
              item.classList.add('animate__animated', 'animate__fadeIn');
+
+             // Focus the question heading for accessibility
+             const heading = item.querySelector('h3');
+             if (heading) {
+                 heading.setAttribute('tabindex', '-1');
+                 heading.focus();
+             }
          } else {
             item.classList.add('hidden');
         }
@@ -497,6 +504,7 @@ function processSelection(element, scoreString) {
     // If the clicked element is already selected, deselect it
     if (element.classList.contains('selected')) {
         element.classList.remove('selected');
+        element.setAttribute('aria-pressed', 'false');
          genres.forEach(genre => {
              if (currentSelections[genre]) {
                  currentSelections[genre] -= scoreValue;
@@ -515,6 +523,7 @@ function processSelection(element, scoreString) {
          // Deselect any previously selected option within the same question
          questionGroup.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(selectedEl => {
              selectedEl.classList.remove('selected');
+             selectedEl.setAttribute('aria-pressed', 'false');
              const oldScoreString = selectedEl.dataset.score;
              if (oldScoreString) {
                  const oldGenres = oldScoreString.split(',');
@@ -532,6 +541,7 @@ function processSelection(element, scoreString) {
 
          // Select the new element
          element.classList.add('selected');
+         element.setAttribute('aria-pressed', 'true');
 
          // Add scores for the newly selected item
          genres.forEach(genre => {
@@ -973,3 +983,30 @@ resultsSection.addEventListener('click', (e) => {
 
 // --- Initialize on page load ---
 showSection('landing');
+
+// --- Accessibility Helper ---
+function initAccessibility() {
+    // 1. Make quiz options keyboard accessible
+    const interactives = document.querySelectorAll('.selectable, .selectable-option, .abstract-shape, .clickable-genre-card');
+    interactives.forEach(el => {
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-pressed', 'false');
+        // Visual focus styles (Tailwind)
+        el.classList.add('focus:outline-none', 'focus:ring-2', 'focus:ring-teal-400', 'focus:ring-offset-2', 'focus:ring-offset-gray-900', 'transition-all');
+
+        // Enter/Space support
+        el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault(); // Prevent scrolling for Space
+                el.click();
+            }
+        });
+    });
+
+    // 2. Add labels to slider
+    const slider = document.getElementById('storyVsVibeSlider');
+    if (slider) slider.setAttribute('aria-label', 'Story vs Vibe preference slider');
+}
+
+initAccessibility();
