@@ -497,6 +497,7 @@ function processSelection(element, scoreString) {
     // If the clicked element is already selected, deselect it
     if (element.classList.contains('selected')) {
         element.classList.remove('selected');
+        element.setAttribute('aria-pressed', 'false');
          genres.forEach(genre => {
              if (currentSelections[genre]) {
                  currentSelections[genre] -= scoreValue;
@@ -515,6 +516,7 @@ function processSelection(element, scoreString) {
          // Deselect any previously selected option within the same question
          questionGroup.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(selectedEl => {
              selectedEl.classList.remove('selected');
+             selectedEl.setAttribute('aria-pressed', 'false');
              const oldScoreString = selectedEl.dataset.score;
              if (oldScoreString) {
                  const oldGenres = oldScoreString.split(',');
@@ -532,6 +534,7 @@ function processSelection(element, scoreString) {
 
          // Select the new element
          element.classList.add('selected');
+         element.setAttribute("aria-pressed", "true");
 
          // Add scores for the newly selected item
          genres.forEach(genre => {
@@ -973,3 +976,41 @@ resultsSection.addEventListener('click', (e) => {
 
 // --- Initialize on page load ---
 showSection('landing');
+// --- Accessibility Enhancements ---
+
+function initAccessibility() {
+    // Add tabindex and roles to interactive divs
+    const interactiveSelectors = '.selectable, .selectable-option, .abstract-shape';
+    document.querySelectorAll(interactiveSelectors).forEach(el => {
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('role', 'button');
+        if (el.classList.contains('selected')) {
+            el.setAttribute('aria-pressed', 'true');
+        } else {
+            el.setAttribute('aria-pressed', 'false');
+        }
+
+        // Ensure static images don't confuse screen readers
+        const img = el.querySelector('img');
+        if (img && !img.alt) img.alt = "";
+    });
+
+    // Label the slider
+    const slider = document.getElementById('storyVsVibeSlider');
+    if (slider) {
+        slider.setAttribute('aria-label', 'Balance between Storytelling Lyrics and Pure Sonic Vibes');
+    }
+}
+
+// Initialize accessibility on load
+initAccessibility();
+
+// Global keydown listener for custom buttons
+document.addEventListener('keydown', (e) => {
+    if (e.target.matches('.selectable, .selectable-option, .abstract-shape')) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault(); // Prevent scrolling for space
+            e.target.click();
+        }
+    }
+});
