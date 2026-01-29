@@ -239,32 +239,32 @@ body {
         box-shadow: 0 5px 15px rgba(16, 185, 129, 0.1); /* Subtle hover shadow */
         background: #334155; /* slate-700 on hover */
     }
-    
+
     .clickable-genre-card.selected { /* Style for the currently selected card */
         border-color: #10B981; /* teal-500 - Selected border */
         background: #334155; /* Slightly darker background when selected maybe? Or keep slate-700 */
         box-shadow: 0 0 15px rgba(16, 185, 129, 0.4); /* More prominent selected shadow */
         transform: translateY(0); /* Prevent hover transform when selected */
     }
-    
+
     /* Specific override for primary card wrapper if needed, e.g., different padding */
     #primaryGenreCardWrapper {
         padding: 1.5rem; /* Or keep p-6 from Tailwind class */
          /* Ensure avatar remains visible */
          overflow: visible;
     }
-    
+
     /* Ensure the icon/text container inside primary card doesn't block clicks */
     #primaryGenreCardWrapper > .pointer-events-none {
         pointer-events: none;
     }
-    
+
     /* Style secondary cards specifically if needed (likely just use base .clickable-genre-card) */
     #secondaryGenresContainer .clickable-genre-card {
         padding: 1rem; /* Smaller padding for secondary */
     }
-    
-    
+
+
 }
 /* Make inner elements of clickable cards non-interactive by default */
 /* .clickable-genre-card > *:not(a):not(button) { pointer-events: none; } */
@@ -474,4 +474,13 @@ body {
 }
 .action-button i {
      margin-right: 0.5rem;
+}
+
+/* Accessibility Focus Styles */
+.selectable:focus-visible,
+.selectable-option:focus-visible,
+.abstract-shape:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.6); /* teal-500 ring */
+    border-color: #10B981;
 }
