@@ -1,0 +1,3 @@
+## 2024-05-23 - Custom Interactive Components Lack Keyboard Support
+**Learning:** The application relies heavily on `div` elements with `.selectable`, `.selectable-option`, and `.abstract-shape` classes for interactivity. These elements were accessible only via mouse clicks, lacking `tabindex`, `role`, and keyboard event listeners (Enter/Space). This pattern makes the core quiz functionality inaccessible to keyboard users.
+**Action:** When working with custom interactive components in this codebase, always verify and add `tabindex="0"`, `role="button"` (or appropriate role), `aria-pressed` state management, and `keydown` listeners for Enter/Space keys to ensure full accessibility.
