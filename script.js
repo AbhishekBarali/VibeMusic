@@ -497,6 +497,7 @@ function processSelection(element, scoreString) {
     // If the clicked element is already selected, deselect it
     if (element.classList.contains('selected')) {
         element.classList.remove('selected');
+        element.setAttribute('aria-pressed', 'false');
          genres.forEach(genre => {
              if (currentSelections[genre]) {
                  currentSelections[genre] -= scoreValue;
@@ -515,6 +516,7 @@ function processSelection(element, scoreString) {
          // Deselect any previously selected option within the same question
          questionGroup.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(selectedEl => {
              selectedEl.classList.remove('selected');
+             selectedEl.setAttribute('aria-pressed', 'false');
              const oldScoreString = selectedEl.dataset.score;
              if (oldScoreString) {
                  const oldGenres = oldScoreString.split(',');
@@ -532,6 +534,7 @@ function processSelection(element, scoreString) {
 
          // Select the new element
          element.classList.add('selected');
+         element.setAttribute('aria-pressed', 'true');
 
          // Add scores for the newly selected item
          genres.forEach(genre => {
@@ -893,7 +896,7 @@ retakeButton.addEventListener('click', () => {
     currentSelections = {};
     sliderValue = 50;
     storyVsVibeSlider.value = 50;
-     document.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(el => el.classList.remove('selected'));
+     document.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(el => { el.classList.remove('selected'); el.setAttribute('aria-pressed', 'false'); });
      // Reset results section highlighting
      setActiveGenreCard(null);
      // Clear results placeholders
@@ -911,7 +914,8 @@ retakeButton.addEventListener('click', () => {
     playlistTitleElement.textContent = "Your Official Vibe Check Mix:";
     trackListContainer.innerHTML = `<div class="track-item p-4 rounded flex items-center opacity-50">...</div>`; // Reset playlist visually
 
-    showSection('landing'); // Go back to start
+    initAccessibility();
+showSection('landing'); // Go back to start
 });
 
 shareButton.addEventListener('click', () => {
@@ -971,5 +975,33 @@ resultsSection.addEventListener('click', (e) => {
 });
 
 
+
+// --- Accessibility Helper Functions ---
+function initAccessibility() {
+    const interactiveSelectors = '.selectable, .selectable-option, .abstract-shape';
+    document.querySelectorAll(interactiveSelectors).forEach(el => {
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        if (!el.hasAttribute('aria-pressed')) {
+            el.setAttribute('aria-pressed', 'false');
+        }
+    });
+}
+
+// Global keydown listener for accessibility
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+        const activeEl = document.activeElement;
+        if (activeEl && (activeEl.classList.contains('selectable') ||
+                         activeEl.classList.contains('selectable-option') ||
+                         activeEl.classList.contains('abstract-shape'))) {
+            if (e.key === ' ') e.preventDefault(); // Prevent scroll
+            activeEl.click();
+        }
+    }
+});
+
+
 // --- Initialize on page load ---
+initAccessibility();
 showSection('landing');
