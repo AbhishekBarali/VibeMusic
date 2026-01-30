@@ -475,3 +475,8 @@ body {
 .action-button i {
      margin-right: 0.5rem;
 }
+.selectable:focus-visible, .selectable-option:focus-visible, .abstract-shape:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.6); /* teal-500 ring matching design system */
+    border-color: #10B981;
+}
