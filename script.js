@@ -497,6 +497,7 @@ function processSelection(element, scoreString) {
     // If the clicked element is already selected, deselect it
     if (element.classList.contains('selected')) {
         element.classList.remove('selected');
+        element.setAttribute('aria-pressed', 'false'); // Update ARIA state
          genres.forEach(genre => {
              if (currentSelections[genre]) {
                  currentSelections[genre] -= scoreValue;
@@ -515,6 +516,7 @@ function processSelection(element, scoreString) {
          // Deselect any previously selected option within the same question
          questionGroup.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(selectedEl => {
              selectedEl.classList.remove('selected');
+             selectedEl.setAttribute('aria-pressed', 'false'); // Update ARIA state
              const oldScoreString = selectedEl.dataset.score;
              if (oldScoreString) {
                  const oldGenres = oldScoreString.split(',');
@@ -532,6 +534,7 @@ function processSelection(element, scoreString) {
 
          // Select the new element
          element.classList.add('selected');
+         element.setAttribute('aria-pressed', 'true'); // Update ARIA state
 
          // Add scores for the newly selected item
          genres.forEach(genre => {
@@ -893,7 +896,10 @@ retakeButton.addEventListener('click', () => {
     currentSelections = {};
     sliderValue = 50;
     storyVsVibeSlider.value = 50;
-     document.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(el => el.classList.remove('selected'));
+     document.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(el => {
+         el.classList.remove('selected');
+         el.setAttribute('aria-pressed', 'false'); // Reset ARIA state
+     });
      // Reset results section highlighting
      setActiveGenreCard(null);
      // Clear results placeholders
@@ -971,5 +977,41 @@ resultsSection.addEventListener('click', (e) => {
 });
 
 
+// --- Accessibility Initialization ---
+function initAccessibility() {
+    // Make custom div-buttons interactive
+    const interactiveElements = document.querySelectorAll('.selectable, .selectable-option, .abstract-shape, .clickable-genre-card');
+    interactiveElements.forEach(el => {
+        el.setAttribute('tabindex', '0');
+        if (!el.hasAttribute('role')) {
+             el.setAttribute('role', 'button');
+        }
+        // Only add aria-pressed to selection items, not result cards which are more like links/tabs
+        if (!el.classList.contains('clickable-genre-card')) {
+             if (!el.hasAttribute('aria-pressed')) {
+                 el.setAttribute('aria-pressed', 'false');
+             }
+        }
+    });
+
+    // Add label to slider
+    const slider = document.getElementById('storyVsVibeSlider');
+    if (slider) {
+        slider.setAttribute('aria-label', 'Storytelling versus Vibes preference slider');
+    }
+}
+
+// Global keyboard listener for custom buttons
+document.addEventListener('keydown', (e) => {
+    // Only affect elements with role="button" that we created
+    if (e.target.matches('.selectable, .selectable-option, .abstract-shape, .clickable-genre-card')) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault(); // Prevent scroll on Space
+            e.target.click(); // Trigger the click handler
+        }
+    }
+});
+
 // --- Initialize on page load ---
+initAccessibility();
 showSection('landing');
