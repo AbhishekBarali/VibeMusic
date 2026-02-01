@@ -497,6 +497,7 @@ function processSelection(element, scoreString) {
     // If the clicked element is already selected, deselect it
     if (element.classList.contains('selected')) {
         element.classList.remove('selected');
+        element.setAttribute('aria-pressed', 'false');
          genres.forEach(genre => {
              if (currentSelections[genre]) {
                  currentSelections[genre] -= scoreValue;
@@ -515,6 +516,7 @@ function processSelection(element, scoreString) {
          // Deselect any previously selected option within the same question
          questionGroup.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(selectedEl => {
              selectedEl.classList.remove('selected');
+             selectedEl.setAttribute('aria-pressed', 'false');
              const oldScoreString = selectedEl.dataset.score;
              if (oldScoreString) {
                  const oldGenres = oldScoreString.split(',');
@@ -532,6 +534,7 @@ function processSelection(element, scoreString) {
 
          // Select the new element
          element.classList.add('selected');
+         element.setAttribute('aria-pressed', 'true');
 
          // Add scores for the newly selected item
          genres.forEach(genre => {
@@ -893,7 +896,7 @@ retakeButton.addEventListener('click', () => {
     currentSelections = {};
     sliderValue = 50;
     storyVsVibeSlider.value = 50;
-     document.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(el => el.classList.remove('selected'));
+     document.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(el => { el.classList.remove('selected'); el.setAttribute('aria-pressed', 'false'); });
      // Reset results section highlighting
      setActiveGenreCard(null);
      // Clear results placeholders
@@ -973,3 +976,27 @@ resultsSection.addEventListener('click', (e) => {
 
 // --- Initialize on page load ---
 showSection('landing');
+// --- Accessibility Features ---
+
+function initAccessibility() {
+    const interactiveElements = document.querySelectorAll('.selectable, .selectable-option, .abstract-shape');
+    interactiveElements.forEach(el => {
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        if (!el.hasAttribute('aria-pressed')) {
+            el.setAttribute('aria-pressed', 'false');
+        }
+        // Add focus styles using Tailwind classes
+        el.classList.add('focus:outline-none', 'focus:ring-4', 'focus:ring-teal-500', 'focus:ring-opacity-50');
+    });
+}
+
+// Global keydown listener for keyboard activation
+document.addEventListener('keydown', (e) => {
+    if (e.target.matches('[role="button"]') && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault(); // Prevent scrolling for Space
+        e.target.click();
+    }
+});
+
+initAccessibility();
