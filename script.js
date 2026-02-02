@@ -497,6 +497,7 @@ function processSelection(element, scoreString) {
     // If the clicked element is already selected, deselect it
     if (element.classList.contains('selected')) {
         element.classList.remove('selected');
+        element.setAttribute('aria-pressed', 'false'); // Accessibility update
          genres.forEach(genre => {
              if (currentSelections[genre]) {
                  currentSelections[genre] -= scoreValue;
@@ -515,6 +516,7 @@ function processSelection(element, scoreString) {
          // Deselect any previously selected option within the same question
          questionGroup.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(selectedEl => {
              selectedEl.classList.remove('selected');
+             selectedEl.setAttribute('aria-pressed', 'false'); // Accessibility update
              const oldScoreString = selectedEl.dataset.score;
              if (oldScoreString) {
                  const oldGenres = oldScoreString.split(',');
@@ -532,6 +534,7 @@ function processSelection(element, scoreString) {
 
          // Select the new element
          element.classList.add('selected');
+         element.setAttribute('aria-pressed', 'true'); // Accessibility update
 
          // Add scores for the newly selected item
          genres.forEach(genre => {
@@ -972,4 +975,36 @@ resultsSection.addEventListener('click', (e) => {
 
 
 // --- Initialize on page load ---
+function initAccessibility() {
+    // Make quiz options keyboard accessible
+    const options = document.querySelectorAll('.selectable, .selectable-option, .abstract-shape');
+    options.forEach(option => {
+        option.setAttribute('tabindex', '0');
+        option.setAttribute('role', 'button');
+        option.setAttribute('aria-pressed', 'false');
+        // Add Tailwind focus styles via JS to avoid custom CSS file edits if possible,
+        // or ensure existing CSS handles :focus-visible.
+        // Since we are allowed to use existing classes:
+        option.classList.add('focus:outline-none', 'focus:ring-4', 'focus:ring-teal-500', 'focus:ring-opacity-50');
+    });
+
+    // Add aria-label to slider
+    const slider = document.getElementById('storyVsVibeSlider');
+    if (slider) {
+        slider.setAttribute('aria-label', 'Story vs Vibe preference');
+    }
+}
+
+// Global keydown listener for keyboard accessibility
+document.addEventListener('keydown', (e) => {
+    // Check if the target is one of our custom buttons
+    if (e.target.matches('.selectable, .selectable-option, .abstract-shape') && e.target.getAttribute('role') === 'button') {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault(); // Prevent scrolling for Space
+            e.target.click(); // Trigger the click event
+        }
+    }
+});
+
+initAccessibility();
 showSection('landing');
