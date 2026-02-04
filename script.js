@@ -497,6 +497,7 @@ function processSelection(element, scoreString) {
     // If the clicked element is already selected, deselect it
     if (element.classList.contains('selected')) {
         element.classList.remove('selected');
+        element.setAttribute('aria-pressed', 'false');
          genres.forEach(genre => {
              if (currentSelections[genre]) {
                  currentSelections[genre] -= scoreValue;
@@ -515,6 +516,7 @@ function processSelection(element, scoreString) {
          // Deselect any previously selected option within the same question
          questionGroup.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(selectedEl => {
              selectedEl.classList.remove('selected');
+             selectedEl.setAttribute('aria-pressed', 'false');
              const oldScoreString = selectedEl.dataset.score;
              if (oldScoreString) {
                  const oldGenres = oldScoreString.split(',');
@@ -532,6 +534,7 @@ function processSelection(element, scoreString) {
 
          // Select the new element
          element.classList.add('selected');
+         element.setAttribute('aria-pressed', 'true');
 
          // Add scores for the newly selected item
          genres.forEach(genre => {
@@ -678,11 +681,13 @@ function setActiveGenreCard(selectedCardElement) {
     // Remove 'selected' class from all clickable cards within the results section first
     resultsSection.querySelectorAll('.clickable-genre-card').forEach(card => {
         card.classList.remove('selected');
+        card.setAttribute('aria-pressed', 'false');
     });
 
     // Add 'selected' class to the newly selected card
     if (selectedCardElement) {
         selectedCardElement.classList.add('selected');
+        selectedCardElement.setAttribute('aria-pressed', 'true');
     }
 }
 
@@ -893,7 +898,10 @@ retakeButton.addEventListener('click', () => {
     currentSelections = {};
     sliderValue = 50;
     storyVsVibeSlider.value = 50;
-     document.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(el => el.classList.remove('selected'));
+     document.querySelectorAll('.selectable.selected, .selectable-option.selected, .abstract-shape.selected').forEach(el => {
+         el.classList.remove('selected');
+         el.setAttribute('aria-pressed', 'false');
+     });
      // Reset results section highlighting
      setActiveGenreCard(null);
      // Clear results placeholders
@@ -972,4 +980,42 @@ resultsSection.addEventListener('click', (e) => {
 
 
 // --- Initialize on page load ---
+
+// Initialize Accessibility (Keyboard support + ARIA)
+function initAccessibility() {
+    // Target all interactive custom elements
+    const interactives = document.querySelectorAll('.selectable, .selectable-option, .abstract-shape, .clickable-genre-card');
+
+    interactives.forEach(el => {
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('aria-pressed', 'false');
+
+        // Add visual focus indicator classes (Tailwind)
+        el.classList.add('focus:outline-none', 'focus-visible:ring-4', 'focus-visible:ring-teal-500', 'focus-visible:ring-opacity-50');
+        // Ensure rounded corners for focus ring if not present
+        if (!el.classList.contains('rounded-lg') && !el.classList.contains('rounded-full')) {
+             el.classList.add('rounded-lg');
+        }
+    });
+
+    // Fix Slider Accessibility
+    if (storyVsVibeSlider) {
+        storyVsVibeSlider.setAttribute('aria-label', 'Balance between Storytelling Lyrics and Pure Sonic Vibes');
+    }
+
+    // Global Keydown Listener for Keyboard Activation (Enter/Space)
+    document.addEventListener('keydown', (e) => {
+        const target = e.target.closest('.selectable, .selectable-option, .abstract-shape, .clickable-genre-card');
+        if (!target) return;
+
+        // Activate on Enter or Space
+        if (e.key === 'Enter' || e.key === ' ') {
+            if (e.key === ' ') e.preventDefault(); // Prevent scrolling for Space
+            target.click(); // Trigger the click handler
+        }
+    });
+}
+
+initAccessibility();
 showSection('landing');
